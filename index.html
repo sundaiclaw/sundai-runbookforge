@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>RunbookForge</title>
+<style>body{font-family:system-ui;max-width:980px;margin:20px auto;padding:0 14px;background:#0b1020;color:#e8eeff}textarea{width:100%;min-height:120px;background:#111938;color:#e8eeff;border:1px solid #2b3d76;border-radius:8px;padding:10px}button{margin-top:10px;background:#5d85ff;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700}.card{margin-top:12px;padding:12px;border:1px solid #2b3d76;border-radius:10px;background:#10182e;white-space:pre-wrap}</style></head>
+<body><h1>RunbookForge</h1><p>Turn incident blur into an AI-generated on-call runbook in seconds.</p>
+<label>Incident</label><textarea id='incident' placeholder='Checkout API latency spikes, 5xx up 18%, payments timing out'></textarea>
+<label>Constraints</label><textarea id='constraints' placeholder='No downtime window; canary only; SOC2 logging required'></textarea>
+<button id='go'>Forge Runbook</button>
+<div class='card' id='out'>Output appears here.</div>
+<script>
+const out=document.getElementById('out');
+document.getElementById('go').onclick=async()=>{
+ const incident=document.getElementById('incident').value.trim();
+ const constraints=document.getElementById('constraints').value.trim();
+ if(!incident){out.textContent='Please enter incident details.';return;}
+ out.textContent='Generating...';
+ try{const r=await fetch('/api/forge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incident,constraints})});
+ const d=await r.json(); if(!r.ok) throw new Error(d.error||'request failed'); out.textContent=d.content||'(empty)';}
+ catch(e){out.textContent='Error: '+e.message}
+};
+</script></body></html>
